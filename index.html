@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ClassTrack | Class Management</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <aside class="sidebar">
+      <div class="brand"><div class="brand-mark small">CT</div><div><b>ClassTrack</b><small>ADMIN WORKSPACE</small></div></div>
+      <div class="side-label">WORKSPACE</div>
+      <nav id="sideNav">
+        <button class="nav-item active" data-page="overview"><span>▦</span> Overview</button>
+        <button class="nav-item" data-page="students"><span>♙</span> Students</button>
+        <button class="nav-item" data-page="attendance"><span>✓</span> Attendance</button>
+        <button class="nav-item" data-page="tasks"><span>▤</span> Daily tasks</button>
+        <button class="nav-item" data-page="client-hunting"><span>⌕</span> Client hunting</button>
+        <button class="nav-item" data-page="goals"><span>◎</span> Personal goals</button>
+        <button class="nav-item" data-page="performance"><span>↗</span> Performance</button>
+        <button class="nav-item" data-page="announcements"><span>◈</span> Announcements</button>
+        <button class="nav-item market-nav-item" data-page="market" aria-label="Business finder">Business finder</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="admin-chip"><div class="avatar">L</div><div><b>Local workspace</b><small>Browser storage</small></div></div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div><p class="eyebrow" id="pageEyebrow">CLASS OVERVIEW</p><h1 id="pageTitle">Dashboard</h1></div>
+        <div class="top-actions"><span class="live-dot"></span><span id="storageStatus" class="muted small-text">Saved in this browser</span></div>
+      </header>
+
+      <section id="page-overview" class="page active">
+        <div class="welcome-row"><div><h2>Good work starts with a clear picture.</h2><p class="muted">Here’s what’s happening in your class today.</p></div><div class="date-pill" id="todayLabel"></div></div>
+        <div class="stats-grid">
+          <article class="stat-card"><div class="stat-icon purple">♙</div><p>Total students</p><strong id="statStudents">0</strong><small>Registered in class</small></article>
+          <article class="stat-card"><div class="stat-icon green">✓</div><p>Present today</p><strong id="statPresent">0</strong><small id="attendanceSub">Attendance not marked</small></article>
+          <article class="stat-card"><div class="stat-icon blue">▤</div><p>Tasks completed</p><strong id="statCompleted">0</strong><small id="taskSub">0 total tasks</small></article>
+          <article class="stat-card"><div class="stat-icon orange">◎</div><p>Class performance</p><strong id="statPerformance">0%</strong><small>Based on task completion</small></article>
+        </div>
+        <div class="content-grid">
+          <article class="panel"><div class="panel-head"><div><h3>Today's attendance</h3><p class="muted">Quick view of student presence</p></div><button class="text-btn" data-go="attendance">Manage →</button></div><div id="overviewAttendance" class="mini-list empty-state">Add students to get started.</div></article>
+          <article class="panel"><div class="panel-head"><div><h3>Task progress</h3><p class="muted">Completed vs pending</p></div><button class="text-btn" data-go="tasks">View tasks →</button></div><div id="overviewTasks" class="task-summary empty-state">No tasks added yet.</div></article>
+        </div>
+        <article class="panel"><div class="panel-head"><div><h3>Student performance</h3><p class="muted">Ranked by completed task percentage</p></div><button class="text-btn" data-go="performance">Full report →</button></div><div id="overviewLeaders" class="chart-content"></div></article>
+      </section>
+
+      <section id="page-students" class="page">
+        <div class="section-intro"><div><h2>Your class members</h2><p class="muted">Add and manage the students in your class.</p></div><button class="primary-btn" id="addStudentBtn">＋ Add student</button></div>
+        <div class="toolbar"><input id="studentSearch" class="search-input" placeholder="Search students..." /><span id="studentCount" class="muted small-text">0 students</span></div>
+        <article class="panel"><div class="panel-head"><div><h3>Performance by student</h3><p class="muted">Completed assigned tasks (%)</p></div></div><div id="studentPerformanceChart" class="chart-content"></div></article>
+        <div class="panel table-panel"><div class="table-wrap"><table><thead><tr><th>STUDENT</th><th>EMAIL / NOTE</th><th>TASKS DONE</th><th>PERFORMANCE</th><th>ACTION</th></tr></thead><tbody id="studentsTable"></tbody></table></div></div>
+      </section>
+
+      <section id="page-attendance" class="page">
+        <div class="section-intro"><div><h2>Attendance register</h2><p class="muted">Mark and save attendance for each class day.</p></div><div class="inline-actions"><input type="date" id="attendanceDate" class="date-input"><button class="secondary-btn" id="markAllPresentBtn">Mark all present</button><button class="primary-btn" id="saveAttendanceBtn">Save attendance</button></div></div>
+        <div class="attendance-summary" id="attendanceSummary"></div>
+        <article class="panel"><div class="panel-head"><div><h3>Attendance breakdown</h3><p class="muted">Current date by status</p></div></div><div id="attendanceChart" class="chart-content"></div></article>
+        <div class="panel table-panel"><div class="table-wrap"><table><thead><tr><th>STUDENT</th><th>STATUS</th><th>QUICK MARK</th></tr></thead><tbody id="attendanceTable"></tbody></table></div></div>
+      </section>
+
+      <section id="page-tasks" class="page">
+        <div class="section-intro"><div><h2>Daily class tasks</h2><p class="muted">Assign work, track progress and record completed tasks.</p></div><button class="primary-btn" id="addTaskBtn">＋ Create task</button></div>
+        <article class="panel"><div class="panel-head"><div><h3>Task status</h3><p class="muted">Class-wide task counts</p></div></div><div id="taskStatusChart" class="chart-content"></div></article>
+        <div class="filter-row"><button class="filter-btn active" data-filter="all">All tasks</button><button class="filter-btn" data-filter="Pending">Pending</button><button class="filter-btn" data-filter="In Progress">In progress</button><button class="filter-btn" data-filter="Completed">Completed</button></div>
+        <div id="tasksList" class="cards-grid"></div>
+      </section>
+
+      <section id="page-client-hunting" class="page">
+        <div class="section-intro"><div><h2>Client hunting progress</h2><p class="muted">Track research and outreach totals for each student. Update totals manually as work is completed.</p></div></div>
+        <div class="hunting-summary" id="huntingSummary"></div>
+        <article class="panel"><div class="panel-head"><div><h3>Clients found by student</h3><p class="muted">Compare client totals across the class</p></div></div><div id="clientHuntingChart" class="chart-content"></div></article>
+        <div class="panel table-panel"><div class="table-wrap"><table class="hunting-table"><thead><tr><th>STUDENT</th><th>GOOGLE REVIEWS CHECKED</th><th>EMAILS SENT</th><th>FACEBOOK ACCOUNTS</th><th>INSTAGRAM ACCOUNTS</th><th>CLIENTS FOUND</th><th>ACTION</th></tr></thead><tbody id="huntingTable"></tbody></table></div></div>
+      </section>
+
+      <section id="page-goals" class="page">
+        <div class="section-intro"><div><h2>Personal goals</h2><p class="muted">Keep each student's learning goals visible and measurable.</p></div><button class="primary-btn" id="addGoalBtn">＋ Add goal</button></div>
+        <article class="panel"><div class="panel-head"><div><h3>Goal progress</h3><p class="muted">Goals by current status</p></div></div><div id="goalStatusChart" class="chart-content"></div></article>
+        <div id="goalsList" class="cards-grid"></div>
+      </section>
+
+      <section id="page-performance" class="page">
+        <div class="section-intro"><div><h2>Performance analytics</h2><p class="muted">Compare task completion and identify who needs support.</p></div><button class="secondary-btn" id="exportBtn">↓ Export CSV</button></div>
+        <div class="panel"><div class="panel-head"><div><h3>Class leaderboard</h3><p class="muted">Ranked by completed assigned tasks ÷ total assigned tasks</p></div></div><div id="performanceList" class="chart-content"></div><p id="unrankedStudents" class="unranked-note"></p></div>
+        <div class="panel note-panel"><b>How is performance calculated?</b><p class="muted">A student's percentage is based on tasks assigned specifically to that student. If no task has been assigned, the report shows “No tasks yet” instead of 0%.</p></div>
+      </section>
+
+      <section id="page-market" class="page">
+        <div class="section-intro"><div><h2>Local Business Finder</h2><p class="muted">Choose a country and city to see mapped business categories nearby.</p></div><span class="meta-pill">OpenStreetMap data</span></div>
+        <div class="market-controls panel">
+          <div class="market-field"><label for="marketCountry">COUNTRY</label><select id="marketCountry" class="field-input"><option value="">Loading countries...</option></select></div>
+          <div class="market-field"><label for="marketRegion">STATE / PROVINCE / REGION</label><select id="marketRegion" class="field-input" disabled><option value="">Choose a country first</option></select></div>
+          <div class="market-field"><label for="marketCitySearch">SEARCH CITY</label><input id="marketCitySearch" class="field-input" placeholder="Type a city name..." disabled /></div>
+          <button id="marketSearchBtn" class="primary-btn" disabled>Find cities</button>
+        </div>
+        <div class="market-layout">
+          <article class="panel"><div class="panel-head"><div><h3>Matching cities</h3><p class="muted" id="marketResultHint">Choose a country to begin.</p></div></div><div id="marketCities" class="market-city-list empty-state">City results will appear here.</div></article>
+          <article class="panel"><div class="panel-head"><div><h3>Selected location</h3><p class="muted" id="marketSelectedCity">Select a city to view it on the map.</p></div></div><div id="marketMap" class="market-map" aria-label="Map showing the selected city"></div></article>
+        </div>
+        <article class="panel"><div class="panel-head"><div><h3>Most-listed business types nearby</h3><p class="muted">Counts of mapped places within 6 km of the selected city center</p></div></div><div id="marketBusinessChart" class="chart-content"></div><div id="marketSectors" class="sector-list empty-state">Select a city to load nearby businesses.</div></article>
+        <div class="panel market-disclaimer"><b>Research guidance</b><p class="muted">Categories are ranked by OpenStreetMap listings within 6 km of the city center. Map coverage varies; counts are not a measure of customer demand or verified popularity. Check current local listings and reviews before using these results.</p><p class="muted">City and business coverage depends on the geographic data providers and their service limits. Smaller settlements or businesses may be missing.</p></div>
+      </section>
+
+      <section id="page-announcements" class="page">
+        <div class="section-intro"><div><h2>Class announcements</h2><p class="muted">Share reminders, class updates and important notes.</p></div><button class="primary-btn" id="addAnnouncementBtn">＋ New announcement</button></div>
+        <article class="panel"><div class="panel-head"><div><h3>Announcement activity</h3><p class="muted">Posts per month, last 6 months</p></div></div><div id="announcementChart" class="chart-content"></div></article>
+        <div id="announcementsList" class="announcement-list"></div>
+      </section>
+      <footer>ClassTrack <span>•</span> Built for your classroom</footer>
+    </main>
+  </div>
+
+  <div id="modalBackdrop" class="modal-backdrop hidden">
+    <div class="modal-card"><div class="modal-head"><h3 id="modalTitle">Add item</h3><button id="closeModal" class="close-btn">×</button></div><form id="modalForm"><div id="modalFields"></div><div class="modal-actions"><button type="button" id="cancelModal" class="secondary-btn">Cancel</button><button type="submit" class="primary-btn">Save</button></div></form></div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="script.js"></script>
+</body>
+</html>
